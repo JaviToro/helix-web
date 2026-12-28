@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Helix: cómo se calculan las métricas · How metrics are calculated</title>
+  <meta name="description" content="Qué mide cada métrica de Helix, con qué datos, cómo se calcula, qué viene de la investigación y qué es una decisión propia.">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="">
+    <div>
+      <h1>Cómo se calculan las métricas</h1>
+      <p>Helix 0.9.6 · <a href="#en">English version</a></p>
+    </div>
+  </header>
+
+  <p>Helix resume los datos de tu reloj o pulsera en cuatro cifras. Aquí está lo que mide cada una, cómo se calcula y hasta dónde puedes fiarte de ella.</p>
+
+  <div class="card">
+    <strong>Tres cosas antes de empezar</strong>
+    <ul>
+      <li>Son orientaciones de bienestar. No diagnostican ni sustituyen a un profesional sanitario.</li>
+      <li>Ninguna se ha validado contra una medida independiente. Hemos comprobado que son coherentes y estables, no que acierten.</li>
+      <li>Todo se calcula en tu teléfono. Helix no reproduce los algoritmos de WHOOP, Google ni otras marcas, y sus cifras no son equivalentes.</li>
+    </ul>
+  </div>
+
+  <p><a href="#recuperacion">Recuperación</a> · <a href="#carga">Carga</a> · <a href="#sueno">Sueño que te conviene</a> · <a href="#edad">Edad estimada</a> · <a href="#versiones">Versiones</a></p>
+
+  <h2 id="datos">De dónde salen los datos</h2>
+  <p>De Google Health, con tu permiso y solo para leer: sueño, variabilidad (HRV) y frecuencia cardiaca en reposo, tiempo en zonas de frecuencia cardiaca, pasos, entrenamientos, VO₂ máx. y grasa corporal. Son estimaciones de tu dispositivo y arrastran su error. El objetivo de sueño, los días que no cuentan y tu fecha de nacimiento los anotas tú.</p>
+
+  <h2 id="recuperacion">Recuperación <span class="version">A4_V1</span></h2>
+  <p>De 0 a 100. Dice cuánto se separan esta noche tu HRV y tu frecuencia cardiaca en reposo de lo habitual en ti.</p>
+  <p><strong>No mide</strong> la fatiga muscular, una enfermedad ni cómo te sientes. Tampoco sirve para compararte con otra persona.</p>
+  <h3>Cómo se calcula</h3>
+  <ol>
+    <li>La referencia de cada señal es la mediana de hasta 30 días anteriores, sin ir más allá de 60 días de calendario.</li>
+    <li>La distancia de hoy se mide en desviaciones robustas (desviación absoluta mediana × 1,4826), con un mínimo del 10 % en la HRV y del 4,5 % en el pulso, y un tope de ±3,5.</li>
+    <li>Se mezclan: <code>z = 0,65 · HRV + 0,35 · pulso</code>. Un pulso más bajo de lo habitual suma.</li>
+    <li>Se pasa a la escala: <code>100 / (1 + e^−(1,2 · z + 0,5))</code>. Un día igual a tu mediana da 62.</li>
+  </ol>
+  <ul>
+    <li><strong>HRV muy alta.</strong> A partir de una desviación solo cuenta lo que respalde el pulso. En deportistas con sobrecarga también se ha visto la HRV subir.</li>
+    <li><strong>Sueño.</strong> No suma puntos: ya influye en las otras dos señales y contarlo aparte repetiría parte del efecto.</li>
+    <li><strong>Historial mínimo.</strong> 7 días anteriores con HRV. Hasta 21, Helix avisa de que aún está aprendiendo tus valores.</li>
+    <li><strong>Datos que faltan.</strong> Sin HRV no hay puntuación. Sin pulso se calcula solo con la HRV, se avisa y el resultado queda más cerca del centro.</li>
+    <li><strong>Días atípicos.</strong> Los que marcas como enfermedad o viaje tienen puntuación, pero no forman parte de tu referencia.</li>
+  </ul>
+  <h3>Qué viene de estudios y qué es de Helix</h3>
+  <p>La investigación respalda comparar la HRV y el pulso con los valores de uno mismo. Los pesos, los mínimos, el tope de la HRV, la curva y los tramos baja, media y alta (34 y 67) son decisiones de Helix: no son umbrales clínicos.</p>
+  <h3>Referencias</h3>
+  <ul class="refs">
+    <li>Le Meur et al., 2013. <a href="https://pubmed.ncbi.nlm.nih.gov/24136138/">HRV en deportistas con sobrecarga funcional</a>.</li>
+    <li>Quer et al., 2020. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7001906/">Variación de la frecuencia cardiaca en reposo dentro de cada persona</a>.</li>
+  </ul>
+
+  <h2 id="carga">Carga <span class="version">L2_V1</span></h2>
+  <p>De 0 a 20. Resume el esfuerzo cardiovascular del día.</p>
+  <p><strong>No mide</strong> bien la fuerza, que exige músculo sin subir tanto el pulso, ni predice lesiones.</p>
+  <h3>Cómo se calcula</h3>
+  <ol>
+    <li>Cada minuto en zona moderada suma 1 punto; en zona intensa, 2; en zona pico, 3. La zona suave no cuenta, porque incluye el reposo y el sueño.</li>
+    <li>Cada 100 pasos suman 1 punto, salvo los que ya cuentan por el pulso.</li>
+    <li>El total se comprime: <code>20 · (1 − e^(−puntos / 150))</code>.</li>
+  </ol>
+  <ul>
+    <li><strong>Pasos y pulso a la vez.</strong> De cada entrenamiento se descuentan sus propios pasos, en la proporción de tiempo que pasaste en zona. Una hora de bicicleta no descuenta ninguno. Para el resto de minutos en zona solo tenemos totales del día y suponemos 120 pasos por minuto.</li>
+    <li><strong>Rango del día.</strong> Parte de tu media de 4 semanas y se ajusta con tu recuperación. Hacen falta 10 días con datos.</li>
+    <li><strong>Datos que faltan.</strong> Sin zonas del día se usan los entrenamientos y, si no hay, los pasos. Un día con 0 pasos y nada más es un día sin medir.</li>
+    <li><strong>Reloj quitado.</strong> Si sueles llevarlo más tiempo, los días con menos de 10 horas de lectura se ven, pero no entran en las medias. Tampoco los que marcas como enfermedad o viaje entran en tu media de 4 semanas.</li>
+  </ul>
+  <h3>Qué viene de estudios y qué es de Helix</h3>
+  <p>Ponderar los minutos por zona es un método clásico del entrenamiento. Unos 100 pasos por minuto equivalen a caminar con intensidad moderada. Los pesos exactos, los 120 pasos por minuto, la escala y el rango del día son de Helix. No usamos umbrales entre carga reciente y habitual como señal de lesión porque su base es discutida.</p>
+  <h3>Referencias</h3>
+  <ul class="refs">
+    <li>Tudor-Locke et al., 2018. <a href="https://doi.org/10.1136/bjsports-2017-097628">Cadencia e intensidad al caminar</a>.</li>
+    <li>Impellizzeri et al., 2020. <a href="https://doi.org/10.1123/ijspp.2019-0864">Crítica del cociente entre carga aguda y crónica</a>.</li>
+  </ul>
+
+  <h2 id="sueno">Sueño que te conviene <span class="version">S2_V1</span></h2>
+  <p>Una orientación para esta noche que parte del objetivo que eliges tú (7 h 30 min si no lo cambias).</p>
+  <p><strong>No mide</strong> cuánto sueño necesita tu cuerpo y no es una prescripción.</p>
+  <h3>Cómo se calcula</h3>
+  <ol>
+    <li><strong>Deuda.</strong> Lo que faltó en cada una de las 7 noches anteriores, con más peso las recientes (1; 0,8; 0,6; 0,45; 0,3; 0,2; 0,1). Se suma la mitad, hasta 60 minutos.</li>
+    <li><strong>Esfuerzo.</strong> Hasta 30 minutos si la carga del día dobla tu media.</li>
+    <li><strong>Siesta.</strong> Se resta la de hoy. Mañana esa siesta cuenta como sueño de esta noche, así que no genera deuda.</li>
+    <li>Nunca baja del 75 % de tu objetivo ni pasa de 10 horas, salvo que tu objetivo sea mayor.</li>
+  </ol>
+  <ul>
+    <li><strong>Dormir de más.</strong> La mitad del tiempo extra compensa noches cortas anteriores. No se guarda para después.</li>
+    <li><strong>Datos que faltan.</strong> Una noche sin registrar no suma ni resta. Si faltan dos o más de las últimas siete, la app lo dice. Sin historial, la recomendación es tu objetivo.</li>
+    <li><strong>Cambios de objetivo.</strong> Cada noche se compara con el que tenías entonces.</li>
+    <li><strong>Días atípicos.</strong> El sueño perdido por enfermedad o viaje también cuenta: sigue siendo sueño perdido.</li>
+  </ul>
+  <h3>Qué viene de estudios y qué es de Helix</h3>
+  <p>Está estudiado que la falta de sueño se acumula y que una noche larga no la repara del todo. Los pesos, la mitad, los topes y el añadido por esfuerzo son reglas de Helix.</p>
+  <h3>Referencias</h3>
+  <ul class="refs">
+    <li>Banks et al., 2010. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2910531/">Recuperación tras varias noches cortas</a>.</li>
+    <li>Depner et al., 2019. <a href="https://pubmed.ncbi.nlm.nih.gov/30827911/">Recuperar sueño el fin de semana</a>.</li>
+  </ul>
+
+  <h2 id="edad">Edad estimada <span class="version">E2_V1 · experimental</span></h2>
+  <p>Compara tus hábitos de los últimos 6 meses con los que la investigación asocia a menos riesgo de mortalidad y lo resume en una edad con su intervalo.</p>
+  <p><strong>No mide</strong> tu edad biológica, a qué velocidad envejeces ni cuánto vivirás. Es la métrica con más supuestos: fíjate en el intervalo y en qué hábitos suman o restan, más que en la cifra.</p>
+  <h3>Cómo se calcula</h3>
+  <ol>
+    <li>Cada métrica se compara con una recomendación y se convierte en un cociente de riesgo, sin salir de lo que observó cada estudio.</li>
+    <li>El riesgo se pasa a años con una aproximación conocida: <code>años ≈ 10 · ln(riesgo)</code>. Describe a la población entre unos 30 y 95 años; por debajo de 30 es menos fiable.</li>
+    <li>Los pasos, el ejercicio y la forma física se solapan, y no se sabe cuánto en cada persona. El intervalo va de contarlos como uno solo a contarlos por separado, y nunca mide menos de ±2 años. La edad que ves es el punto medio.</li>
+  </ol>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Métrica</th><th>Recomendación</th><th>Efecto que se aplica</th><th>Estudio</th></tr></thead>
+    <tbody>
+      <tr><td>Horas de sueño</td><td>7–9 h</td><td>Hasta +12 % de riesgo a las 6 h; no crece más por debajo. Más de 9 h no suma</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2864873/">Cappuccio, 2010</a></td></tr>
+      <tr><td>Regularidad del sueño</td><td>70 sobre 100</td><td>Entre +25 % y −10 %, con un índice propio</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/">Windred, 2024</a>; <a href="https://doi.org/10.7554/eLife.88359">Cribb, 2023</a></td></tr>
+      <tr><td>Pasos</td><td>8.000 (6.000 desde los 65)</td><td>Curva entre 3.553 y 10.000 pasos (8.000 desde los 65)</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/">Paluch, 2022</a></td></tr>
+      <tr><td>Ejercicio</td><td>150 min/semana; el intenso cuenta doble</td><td>Curva entre 0 y 600 min</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4451435/">Arem, 2015</a></td></tr>
+      <tr><td>Fuerza</td><td>30 min/semana</td><td>+18 % sin nada; más de 30 min no resta</td><td><a href="https://doi.org/10.1136/bjsports-2021-105061">Momma, 2022</a></td></tr>
+      <tr><td>VO₂ máx.</td><td>Por edad y sexo</td><td>−13 % por cada 3,5 ml/kg/min, con tope</td><td><a href="https://pubmed.ncbi.nlm.nih.gov/19454641/">Kodama, 2009</a></td></tr>
+      <tr><td>FC en reposo</td><td>60 lpm hombre, 64 mujer</td><td>+9 % por cada 10 lpm, entre 45 y 90</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/">Zhang, 2016</a></td></tr>
+      <tr><td>Grasa corporal</td><td>25 % hombre, 33 % mujer, como máximo</td><td>+11 % por cada 10 puntos de más; se desvanece entre los 55 y los 65 años</td><td><a href="https://doi.org/10.1038/s41366-022-01165-5">Jayedi, 2022</a></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <ul>
+    <li><strong>Historial mínimo.</strong> 21 noches en los últimos 31 días y 4 de las 8 métricas, con al menos una de sueño, una de actividad y una de forma física. Las medias de sueño, pasos, pulso y ejercicio necesitan 14 días con datos; del VO₂ máx. y la grasa corporal basta una medida. Con menos de 90 días medidos el intervalo mide al menos ±3 años y la app avisa.</li>
+    <li><strong>Datos que faltan.</strong> Una métrica sin datos no suma ni resta, pero eso no significa que cumplas la recomendación. La app dice cuántas hay. Si no registras entrenamientos, no suponemos que no haces ejercicio.</li>
+    <li><strong>Días atípicos.</strong> Los que marcas como enfermedad o viaje no entran.</li>
+    <li><strong>Tus hábitos este último mes.</strong> Compara los últimos 30 días con los meses anteriores, solo con las métricas que hay en ambos. No es una velocidad de envejecimiento ni una proyección.</li>
+  </ul>
+  <h3>Qué viene de estudios y qué es de Helix</h3>
+  <p>Las cifras de riesgo salen de los estudios enlazados. Son asociaciones entre personas distintas: no prueban que cambiar un hábito te quite esos años. Repartir el efecto del sueño corto entre 7 y 6 horas, el índice de regularidad, las recomendaciones de VO₂ máx., FC en reposo y grasa corporal, el tratamiento del solapamiento y los mínimos de datos son decisiones de Helix.</p>
+  <h3>Límites</h3>
+  <ul>
+    <li>El intervalo no es un intervalo de confianza. Su mínimo de ±2 años refleja a grandes rasgos el margen de los estudios, y no incluye el error de tu dispositivo.</li>
+    <li>Varios estudios miden el ejercicio con cuestionarios o el VO₂ máx. en laboratorio, no con un reloj.</li>
+    <li>Dormir más de 9 horas se asocia a más riesgo, pero a menudo refleja una enfermedad previa. Por eso no suma años.</li>
+    <li>La idea general se parece a la que <a href="https://www.whoop.com/us/en/thelocker/Healthspan-Data-Meets-Longevity/">WHOOP publica para Healthspan</a>, y las recomendaciones de VO₂ máx. por edad parten de ese documento. El cálculo es otro y no se ajusta a sus resultados.</li>
+  </ul>
+  <h3>Más referencias</h3>
+  <ul class="refs">
+    <li>Spiegelhalter, 2016. <a href="https://doi.org/10.1186/s12911-016-0342-z">De cociente de riesgo a «edad efectiva»</a>.</li>
+  </ul>
+
+  <h2 id="versiones">Versiones</h2>
+  <p>Cada cálculo lleva un identificador. Helix guarda los datos originales y no las puntuaciones, así que al cambiar un cálculo cambia también tu historial. Desde la 0.9.6:</p>
+  <ul>
+    <li><strong>Recuperación, de A3_V2 a A4_V1.</strong> El sueño deja de sumar, el pulso pesa de verdad, una HRV muy alta necesita respaldo y la referencia no pasa de 60 días.</li>
+    <li><strong>Carga, de L1_V1 a L2_V1.</strong> La bicicleta y la fuerza ya no borran pasos de otros momentos. Los entrenamientos repetidos cuentan una vez.</li>
+    <li><strong>Sueño, de S1_V1 a S2_V1.</strong> La siesta cuenta una vez, dormir de más compensa parte de la deuda y cambiar el objetivo no altera noches pasadas.</li>
+    <li><strong>Edad estimada, de E1_V1 a E2_V1.</strong> Años enteros con intervalo, sin extrapolar los estudios y sin «velocidad de envejecimiento».</li>
+  </ul>
+
+  <hr>
+
+  <section id="en" lang="en">
+    <h1>How metrics are calculated</h1>
+    <p class="muted">Helix 0.9.6</p>
+
+    <p>Helix sums up the data from your watch or band in four numbers. Here's what each one measures, how it's calculated and how far you can trust it.</p>
+
+    <div class="card">
+      <strong>Three things first</strong>
+      <ul>
+        <li>These are wellness estimates. They don't diagnose and don't replace a healthcare professional.</li>
+        <li>None has been validated against an independent measure. We've checked that they're consistent and stable, not that they're right.</li>
+        <li>Everything is calculated on your phone. Helix doesn't reproduce the algorithms of WHOOP, Google or any other brand, and its numbers aren't equivalent to theirs.</li>
+      </ul>
+    </div>
+
+    <p><a href="#recovery">Recovery</a> · <a href="#load">Load</a> · <a href="#sleep">Suggested sleep</a> · <a href="#age">Estimated age</a> · <a href="#versions">Versions</a></p>
+
+    <h2 id="data">Where the data comes from</h2>
+    <p>From Google Health, with your permission and read-only: sleep, heart rate variability (HRV) and resting heart rate, time in heart rate zones, steps, workouts, VO₂ max and body fat. These are your device's estimates and carry its error. You enter your sleep goal, the days that don't count and your birth date.</p>
+
+    <h2 id="recovery">Recovery <span class="version">A4_V1</span></h2>
+    <p>From 0 to 100. It tells you how far last night's HRV and resting heart rate are from what's usual for you.</p>
+    <p><strong>It doesn't measure</strong> muscle fatigue, illness or how you feel, and it can't be used to compare yourself with someone else.</p>
+    <h3>How it's calculated</h3>
+    <ol>
+      <li>The reference for each signal is the median of up to 30 previous days, going back no more than 60 calendar days.</li>
+      <li>Today's distance is measured in robust deviations (median absolute deviation × 1.4826), with a minimum of 10% for HRV and 4.5% for heart rate, capped at ±3.5.</li>
+      <li>They're combined: <code>z = 0.65 · HRV + 0.35 · heart rate</code>. A lower heart rate than usual adds.</li>
+      <li>That's mapped to the scale: <code>100 / (1 + e^−(1.2 · z + 0.5))</code>. A day equal to your median gives 62.</li>
+    </ol>
+    <ul>
+      <li><strong>Very high HRV.</strong> Beyond one deviation, only what your heart rate supports counts. HRV has also been seen to rise in overreached athletes.</li>
+      <li><strong>Sleep.</strong> It adds no points: it already influences the other two signals, and counting it separately would repeat part of the effect.</li>
+      <li><strong>Minimum history.</strong> 7 previous days with HRV. Up to 21, Helix says it's still learning your values.</li>
+      <li><strong>Missing data.</strong> No HRV, no score. Without a resting heart rate, the score uses HRV only, says so and stays closer to the middle.</li>
+      <li><strong>Unusual days.</strong> Days you mark as illness or travel get a score but aren't part of your reference.</li>
+    </ul>
+    <h3>What comes from research and what's ours</h3>
+    <p>Research supports comparing HRV and heart rate with your own values. The weights, minimums, HRV cap, curve and the low, medium and high bands (34 and 67) are Helix decisions, not clinical thresholds.</p>
+    <h3>References</h3>
+    <ul class="refs">
+      <li>Le Meur et al., 2013. <a href="https://pubmed.ncbi.nlm.nih.gov/24136138/">HRV in functionally overreached athletes</a>.</li>
+      <li>Quer et al., 2020. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7001906/">How resting heart rate varies within each person</a>.</li>
+    </ul>
+
+    <h2 id="load">Load <span class="version">L2_V1</span></h2>
+    <p>From 0 to 20. It sums up the day's cardiovascular effort.</p>
+    <p><strong>It doesn't measure</strong> strength work well, since that taxes muscle without raising your heart rate as much, and it doesn't predict injuries.</p>
+    <h3>How it's calculated</h3>
+    <ol>
+      <li>Each minute in the moderate zone adds 1 point; vigorous, 2; peak, 3. The light zone doesn't count, because it includes rest and sleep.</li>
+      <li>Every 100 steps add 1 point, except those already counted through heart rate.</li>
+      <li>The total is compressed: <code>20 · (1 − e^(−points / 150))</code>.</li>
+    </ol>
+    <ul>
+      <li><strong>Steps and heart rate together.</strong> For each workout we discount its own steps, in proportion to the time spent in zone. An hour of cycling discounts none. For the remaining minutes in zone we only have daily totals, so we assume 120 steps per minute.</li>
+      <li><strong>Range for the day.</strong> It starts from your 4-week average and adjusts to your recovery. It needs 10 days with data.</li>
+      <li><strong>Missing data.</strong> Without all-day zones we use workouts and, failing that, steps. A day with 0 steps and nothing else is an unmeasured day.</li>
+      <li><strong>Watch off.</strong> If you usually wear it longer, days with less than 10 hours of readings are shown but left out of the averages. Days you mark as illness or travel are also left out of your 4-week average.</li>
+    </ul>
+    <h3>What comes from research and what's ours</h3>
+    <p>Weighting minutes by zone is a classic training method. Around 100 steps per minute corresponds to moderate-intensity walking. The exact weights, the 120 steps per minute, the scale and the daily range are ours. We don't use recent-to-usual load thresholds as an injury signal because their basis is disputed.</p>
+    <h3>References</h3>
+    <ul class="refs">
+      <li>Tudor-Locke et al., 2018. <a href="https://doi.org/10.1136/bjsports-2017-097628">Walking cadence and intensity</a>.</li>
+      <li>Impellizzeri et al., 2020. <a href="https://doi.org/10.1123/ijspp.2019-0864">A critique of the acute-to-chronic workload ratio</a>.</li>
+    </ul>
+
+    <h2 id="sleep">Suggested sleep <span class="version">S2_V1</span></h2>
+    <p>Guidance for tonight that starts from the goal you choose (7 h 30 min unless you change it).</p>
+    <p><strong>It doesn't measure</strong> how much sleep your body needs, and it isn't a prescription.</p>
+    <h3>How it's calculated</h3>
+    <ol>
+      <li><strong>Debt.</strong> What was missing on each of the previous 7 nights, with recent ones weighing more (1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.1). Half of it is added, up to 60 minutes.</li>
+      <li><strong>Effort.</strong> Up to 30 minutes if the day's load doubles your average.</li>
+      <li><strong>Nap.</strong> Today's is subtracted. Tomorrow that nap counts as part of tonight's sleep, so it doesn't create debt.</li>
+      <li>It never drops below 75% of your goal or goes over 10 hours, unless your goal is higher.</li>
+    </ol>
+    <ul>
+      <li><strong>Sleeping extra.</strong> Half of the extra time makes up for earlier short nights. It isn't saved for later.</li>
+      <li><strong>Missing data.</strong> An unrecorded night neither adds nor subtracts. If two or more of the last seven are missing, the app says so. With no history, the suggestion is your goal.</li>
+      <li><strong>Goal changes.</strong> Each night is compared with the goal you had at the time.</li>
+      <li><strong>Unusual days.</strong> Sleep lost to illness or travel counts too: it's still lost sleep.</li>
+    </ul>
+    <h3>What comes from research and what's ours</h3>
+    <p>Studies show that sleep loss builds up and that one long night doesn't fully repair it. The weights, the half, the limits and the effort bonus are Helix rules.</p>
+    <h3>References</h3>
+    <ul class="refs">
+      <li>Banks et al., 2010. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2910531/">Recovery after several short nights</a>.</li>
+      <li>Depner et al., 2019. <a href="https://pubmed.ncbi.nlm.nih.gov/30827911/">Weekend catch-up sleep</a>.</li>
+    </ul>
+
+    <h2 id="age">Estimated age <span class="version">E2_V1 · experimental</span></h2>
+    <p>It compares your habits over the last 6 months with those research links to lower mortality risk, and sums it up as an age with a range.</p>
+    <p><strong>It doesn't measure</strong> your biological age, how fast you're aging or how long you'll live. It's the metric with the most assumptions: look at the range and at which habits add or subtract, more than at the number.</p>
+    <h3>How it's calculated</h3>
+    <ol>
+      <li>Each metric is compared with a recommendation and turned into a risk ratio, within what each study observed.</li>
+      <li>Risk becomes years through a known approximation: <code>years ≈ 10 · ln(risk)</code>. It describes the population between about 30 and 95; below 30 it's less reliable.</li>
+      <li>Steps, exercise and fitness overlap, and nobody knows by how much for each person. The range goes from counting them as one to counting them separately, and is never narrower than ±2 years. The age you see is the midpoint.</li>
+    </ol>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Metric</th><th>Recommendation</th><th>Effect applied</th><th>Study</th></tr></thead>
+      <tbody>
+        <tr><td>Sleep hours</td><td>7–9 h</td><td>Up to +12% risk at 6 h; no further increase below that. Over 9 h adds nothing</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2864873/">Cappuccio, 2010</a></td></tr>
+        <tr><td>Sleep regularity</td><td>70 out of 100</td><td>Between +25% and −10%, on our own index</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/">Windred, 2024</a>; <a href="https://doi.org/10.7554/eLife.88359">Cribb, 2023</a></td></tr>
+        <tr><td>Steps</td><td>8,000 (6,000 from age 65)</td><td>Curve between 3,553 and 10,000 steps (8,000 from age 65)</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/">Paluch, 2022</a></td></tr>
+        <tr><td>Exercise</td><td>150 min/week; vigorous counts double</td><td>Curve between 0 and 600 min</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4451435/">Arem, 2015</a></td></tr>
+        <tr><td>Strength</td><td>30 min/week</td><td>+18% with none; more than 30 min subtracts nothing</td><td><a href="https://doi.org/10.1136/bjsports-2021-105061">Momma, 2022</a></td></tr>
+        <tr><td>VO₂ max</td><td>By age and sex</td><td>−13% per 3.5 ml/kg/min, capped</td><td><a href="https://pubmed.ncbi.nlm.nih.gov/19454641/">Kodama, 2009</a></td></tr>
+        <tr><td>Resting HR</td><td>60 bpm men, 64 women</td><td>+9% per 10 bpm, between 45 and 90</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/">Zhang, 2016</a></td></tr>
+        <tr><td>Body fat</td><td>Up to 25% men, 33% women</td><td>+11% per 10 points above; fades out between ages 55 and 65</td><td><a href="https://doi.org/10.1038/s41366-022-01165-5">Jayedi, 2022</a></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul>
+      <li><strong>Minimum history.</strong> 21 nights within the last 31 days and 4 of the 8 metrics, with at least one each for sleep, activity and fitness. Sleep, steps, heart rate and exercise averages need 14 days with data; for VO₂ max and body fat one measurement is enough. With fewer than 90 measured days the range is at least ±3 years and the app says so.</li>
+      <li><strong>Missing data.</strong> A metric without data neither adds nor subtracts, but that doesn't mean you meet the recommendation. The app tells you how many there are. If you don't record workouts, we don't assume you don't exercise.</li>
+      <li><strong>Unusual days.</strong> Days you mark as illness or travel are left out.</li>
+      <li><strong>Your habits this past month.</strong> It compares the last 30 days with the previous months, using only metrics present in both. It isn't a pace of aging or a projection.</li>
+    </ul>
+    <h3>What comes from research and what's ours</h3>
+    <p>The risk figures come from the linked studies. They're associations between different people: they don't prove that changing a habit takes those years off. Spreading the short-sleep effect between 7 and 6 hours, the regularity index, the recommendations for VO₂ max, resting HR and body fat, the handling of overlap and the data minimums are Helix decisions.</p>
+    <h3>Limits</h3>
+    <ul>
+      <li>The range isn't a confidence interval. Its ±2-year minimum roughly reflects the studies' own margins, and it doesn't include your device's error.</li>
+      <li>Several studies measure exercise with questionnaires or VO₂ max in a lab, not with a watch.</li>
+      <li>Sleeping more than 9 hours is linked to higher risk, but often reflects existing illness. That's why it adds no years.</li>
+      <li>The general idea resembles what <a href="https://www.whoop.com/us/en/thelocker/Healthspan-Data-Meets-Longevity/">WHOOP publishes for Healthspan</a>, and the VO₂ max recommendations by age start from that document. The calculation is different and isn't tuned to their results.</li>
+    </ul>
+    <h3>More references</h3>
+    <ul class="refs">
+      <li>Spiegelhalter, 2016. <a href="https://doi.org/10.1186/s12911-016-0342-z">From hazard ratio to “effective age”</a>.</li>
+    </ul>
+
+    <h2 id="versions">Versions</h2>
+    <p>Each calculation has an identifier. Helix stores the original data, not the scores, so when a calculation changes your history changes too. As of 0.9.6:</p>
+    <ul>
+      <li><strong>Recovery, from A3_V2 to A4_V1.</strong> Sleep no longer adds, heart rate carries real weight, a very high HRV needs support and the reference stops at 60 days.</li>
+      <li><strong>Load, from L1_V1 to L2_V1.</strong> Cycling and strength no longer erase steps taken at other times. Repeated workouts count once.</li>
+      <li><strong>Sleep, from S1_V1 to S2_V1.</strong> Naps count once, sleeping extra repays part of the debt and changing your goal doesn't alter past nights.</li>
+      <li><strong>Estimated age, from E1_V1 to E2_V1.</strong> Whole years with a range, no extrapolating beyond the studies and no “pace of aging”.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <a href="index.html">Helix</a> · Contacto / Contact: <a href="mailto:javitorof@gmail.com">javitorof@gmail.com</a>
+  </footer>
+</main>
+</body>
+</html>
