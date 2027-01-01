@@ -14,7 +14,7 @@
     <img src="icon.png" alt="">
     <div>
       <h1>Cómo se calculan las métricas</h1>
-      <p>Helix 0.9.6 · <a href="#en">English version</a></p>
+      <p>Helix 0.11.0 · <a href="#en">English version</a></p>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
 
   <h2 id="datos">De dónde salen los datos</h2>
   <p>De Salud conectada (Health Connect) en tu teléfono o de tu cuenta de Google Health, según elijas, con tu permiso y solo para leer: sueño, variabilidad (HRV) y frecuencia cardiaca en reposo, tiempo en zonas de frecuencia cardiaca, pasos, entrenamientos, VO₂ máx. y grasa corporal. Son estimaciones de tu dispositivo y arrastran su error. El objetivo de sueño, los días que no cuentan y tu fecha de nacimiento los anotas tú.</p>
-  <p>Google Health da dos datos ya resumidos que Salud conectada no tiene, así que con ella los calcula Helix. La HRV de la noche es la mediana de las medidas de tu sueño principal, si dura 3 horas o más. El tiempo en zonas sale de tu pulso medio de cada minuto y de tu reserva cardiaca (de tu pulso en reposo a 220 menos tu edad): moderada desde el 40 %, intensa desde el 60 % y pico desde el 85 %. Son las reglas que publica Google, pero las cifras pueden diferir un poco de las suyas.</p>
+  <p>Google Health da dos datos ya resumidos que Salud conectada no tiene, así que con ella los calcula Helix. La HRV de la noche es la mediana de las medidas de tu sueño principal, si dura 3 horas o más. El tiempo en zonas sale de tu pulso medio de cada minuto y de tu reserva cardiaca (de tu pulso en reposo a 220 menos tu edad): moderada desde el 40%, intensa desde el 60% y pico desde el 85%. Son las reglas que publica Google, pero las cifras pueden diferir un poco de las suyas.</p>
 
   <h2 id="recuperacion">Recuperación <span class="version">A4_V1</span></h2>
   <p>De 0 a 100. Dice cuánto se separan esta noche tu HRV y tu frecuencia cardiaca en reposo de lo habitual en ti.</p>
@@ -41,7 +41,7 @@
   <h3>Cómo se calcula</h3>
   <ol>
     <li>La referencia de cada señal es la mediana de hasta 30 días anteriores, sin ir más allá de 60 días de calendario.</li>
-    <li>La distancia de hoy se mide en desviaciones robustas (desviación absoluta mediana × 1,4826), con un mínimo del 10 % en la HRV y del 4,5 % en el pulso, y un tope de ±3,5.</li>
+    <li>La distancia de hoy se mide en desviaciones robustas (desviación absoluta mediana × 1,4826), con un mínimo del 10% en la HRV y del 4,5% en el pulso, y un tope de ±3,5.</li>
     <li>Se mezclan: <code>z = 0,65 · HRV + 0,35 · pulso</code>. Un pulso más bajo de lo habitual suma.</li>
     <li>Se pasa a la escala: <code>100 / (1 + e^−(1,2 · z + 0,5))</code>. Un día igual a tu mediana da 62.</li>
   </ol>
@@ -83,28 +83,31 @@
     <li>Impellizzeri et al., 2020. <a href="https://doi.org/10.1123/ijspp.2019-0864">Crítica del cociente entre carga aguda y crónica</a>.</li>
   </ul>
 
-  <h2 id="sueno">Sueño que te conviene <span class="version">S2_V1</span></h2>
+  <h2 id="sueno">Sueño que te conviene <span class="version">S3_V1</span></h2>
   <p>Una orientación para esta noche que parte del objetivo que eliges tú (7 h 30 min si no lo cambias).</p>
   <p><strong>No mide</strong> cuánto sueño necesita tu cuerpo y no es una prescripción.</p>
   <h3>Cómo se calcula</h3>
   <ol>
     <li><strong>Deuda.</strong> Lo que faltó en cada una de las 7 noches anteriores, con más peso las recientes (1; 0,8; 0,6; 0,45; 0,3; 0,2; 0,1). Se suma la mitad, hasta 60 minutos.</li>
     <li><strong>Esfuerzo.</strong> Hasta 30 minutos si la carga del día dobla tu media.</li>
-    <li><strong>Siesta.</strong> Se resta la de hoy. Mañana esa siesta cuenta como sueño de esta noche, así que no genera deuda.</li>
-    <li>Nunca baja del 75 % de tu objetivo ni pasa de 10 horas, salvo que tu objetivo sea mayor.</li>
+    <li><strong>Siesta.</strong> La de hoy descuenta de lo que suman la deuda y el esfuerzo, nunca de tu objetivo.</li>
+    <li>Nunca baja de tu objetivo ni pasa de 10 horas, salvo que tu objetivo sea mayor.</li>
   </ol>
   <ul>
+    <li><strong>Si duermes menos tras una siesta.</strong> La siesta también es sueño: completa la noche, hasta una cuarta parte de tu objetivo en el porcentaje, y reduce la deuda.</li>
     <li><strong>Dormir de más.</strong> La mitad del tiempo extra compensa noches cortas anteriores. No se guarda para después.</li>
     <li><strong>Datos que faltan.</strong> Una noche sin registrar no suma ni resta. Si faltan dos o más de las últimas siete, la app lo dice. Sin historial, la recomendación es tu objetivo.</li>
     <li><strong>Cambios de objetivo.</strong> Cada noche se compara con el que tenías entonces.</li>
     <li><strong>Días atípicos.</strong> El sueño perdido por enfermedad o viaje también cuenta: sigue siendo sueño perdido.</li>
   </ul>
   <h3>Qué viene de estudios y qué es de Helix</h3>
-  <p>Está estudiado que la falta de sueño se acumula y que una noche larga no la repara del todo. Los pesos, la mitad, los topes y el añadido por esfuerzo son reglas de Helix.</p>
+  <p>Está estudiado que la falta de sueño se acumula y que una noche larga no la repara del todo. Con noches recortadas, el rendimiento depende sobre todo del total de 24 horas, siesta incluida. Aun así, en un estudio con diarios, los días con siesta no se durmió menos esa noche. Los pesos, la mitad, los topes, el añadido por esfuerzo y cómo se descuenta la siesta son reglas de Helix.</p>
   <h3>Referencias</h3>
   <ul class="refs">
     <li>Banks et al., 2010. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2910531/">Recuperación tras varias noches cortas</a>.</li>
     <li>Depner et al., 2019. <a href="https://pubmed.ncbi.nlm.nih.gov/30827911/">Recuperar sueño el fin de semana</a>.</li>
+    <li>Mollicone et al., 2008. <a href="https://doi.org/10.1016/j.actaastro.2007.12.005">Repartir el sueño entre la noche y una siesta</a>.</li>
+    <li>Estudio con diarios de 654 universitarios, 2022. <a href="https://doi.org/10.1016/j.sleh.2022.05.002">Siesta y sueño de esa noche</a>.</li>
   </ul>
 
   <h2 id="edad">Edad estimada <span class="version">E2_V1 · experimental</span></h2>
@@ -120,14 +123,14 @@
   <table>
     <thead><tr><th>Métrica</th><th>Recomendación</th><th>Efecto que se aplica</th><th>Estudio</th></tr></thead>
     <tbody>
-      <tr><td>Horas de sueño</td><td>7–9 h</td><td>Hasta +12 % de riesgo a las 6 h; no crece más por debajo. Más de 9 h no suma</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2864873/">Cappuccio, 2010</a></td></tr>
-      <tr><td>Regularidad del sueño</td><td>70 sobre 100</td><td>Entre +25 % y −10 %, con un índice propio</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/">Windred, 2024</a>; <a href="https://doi.org/10.7554/eLife.88359">Cribb, 2023</a></td></tr>
+      <tr><td>Horas de sueño</td><td>7–9 h</td><td>Hasta +12% de riesgo a las 6 h; no crece más por debajo. Más de 9 h no suma</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2864873/">Cappuccio, 2010</a></td></tr>
+      <tr><td>Regularidad del sueño</td><td>70 sobre 100</td><td>Entre +25% y −10%, con un índice propio</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10782501/">Windred, 2024</a>; <a href="https://doi.org/10.7554/eLife.88359">Cribb, 2023</a></td></tr>
       <tr><td>Pasos</td><td>8.000 (6.000 desde los 65)</td><td>Curva entre 3.553 y 10.000 pasos (8.000 desde los 65)</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC9289978/">Paluch, 2022</a></td></tr>
       <tr><td>Ejercicio</td><td>150 min/semana; el intenso cuenta doble</td><td>Curva entre 0 y 600 min</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4451435/">Arem, 2015</a></td></tr>
-      <tr><td>Fuerza</td><td>30 min/semana</td><td>+18 % sin nada; más de 30 min no resta</td><td><a href="https://doi.org/10.1136/bjsports-2021-105061">Momma, 2022</a></td></tr>
-      <tr><td>VO₂ máx.</td><td>Por edad y sexo</td><td>−13 % por cada 3,5 ml/kg/min, con tope</td><td><a href="https://pubmed.ncbi.nlm.nih.gov/19454641/">Kodama, 2009</a></td></tr>
-      <tr><td>FC en reposo</td><td>60 lpm hombre, 64 mujer</td><td>+9 % por cada 10 lpm, entre 45 y 90</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/">Zhang, 2016</a></td></tr>
-      <tr><td>Grasa corporal</td><td>25 % hombre, 33 % mujer, como máximo</td><td>+11 % por cada 10 puntos de más; se desvanece entre los 55 y los 65 años</td><td><a href="https://doi.org/10.1038/s41366-022-01165-5">Jayedi, 2022</a></td></tr>
+      <tr><td>Fuerza</td><td>30 min/semana</td><td>+18% sin nada; más de 30 min no resta</td><td><a href="https://doi.org/10.1136/bjsports-2021-105061">Momma, 2022</a></td></tr>
+      <tr><td>VO₂ máx.</td><td>Por edad y sexo</td><td>−13% por cada 3,5 ml/kg/min, con tope</td><td><a href="https://pubmed.ncbi.nlm.nih.gov/19454641/">Kodama, 2009</a></td></tr>
+      <tr><td>FC en reposo</td><td>60 lpm hombre, 64 mujer</td><td>+9% por cada 10 lpm, entre 45 y 90</td><td><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4754196/">Zhang, 2016</a></td></tr>
+      <tr><td>Grasa corporal</td><td>25% hombre, 33% mujer, como máximo</td><td>+11% por cada 10 puntos de más; se desvanece entre los 55 y los 65 años</td><td><a href="https://doi.org/10.1038/s41366-022-01165-5">Jayedi, 2022</a></td></tr>
     </tbody>
   </table>
   </div>
@@ -157,6 +160,7 @@
     <li><strong>Recuperación, de A3_V2 a A4_V1.</strong> El sueño deja de sumar, el pulso pesa de verdad, una HRV muy alta necesita respaldo y la referencia no pasa de 60 días.</li>
     <li><strong>Carga, de L1_V1 a L2_V1.</strong> La bicicleta y la fuerza ya no borran pasos de otros momentos. Los entrenamientos repetidos cuentan una vez.</li>
     <li><strong>Sueño, de S1_V1 a S2_V1.</strong> La siesta cuenta una vez, dormir de más compensa parte de la deuda y cambiar el objetivo no altera noches pasadas.</li>
+    <li><strong>Sueño, de S2_V1 a S3_V1 (0.11.0).</strong> La siesta ya no acorta la noche recomendada por debajo de tu objetivo.</li>
     <li><strong>Edad estimada, de E1_V1 a E2_V1.</strong> Años enteros con intervalo, sin extrapolar los estudios y sin «velocidad de envejecimiento».</li>
   </ul>
 
@@ -164,7 +168,7 @@
 
   <section id="en" lang="en">
     <h1>How metrics are calculated</h1>
-    <p class="muted">Helix 0.9.6</p>
+    <p class="muted">Helix 0.11.0</p>
 
     <p>Helix sums up the data from your watch or band in four numbers. Here's what each one measures, how it's calculated and how far you can trust it.</p>
 
@@ -231,28 +235,31 @@
       <li>Impellizzeri et al., 2020. <a href="https://doi.org/10.1123/ijspp.2019-0864">A critique of the acute-to-chronic workload ratio</a>.</li>
     </ul>
 
-    <h2 id="sleep">Suggested sleep <span class="version">S2_V1</span></h2>
+    <h2 id="sleep">Suggested sleep <span class="version">S3_V1</span></h2>
     <p>Guidance for tonight that starts from the goal you choose (7 h 30 min unless you change it).</p>
     <p><strong>It doesn't measure</strong> how much sleep your body needs, and it isn't a prescription.</p>
     <h3>How it's calculated</h3>
     <ol>
       <li><strong>Debt.</strong> What was missing on each of the previous 7 nights, with recent ones weighing more (1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.1). Half of it is added, up to 60 minutes.</li>
       <li><strong>Effort.</strong> Up to 30 minutes if the day's load doubles your average.</li>
-      <li><strong>Nap.</strong> Today's is subtracted. Tomorrow that nap counts as part of tonight's sleep, so it doesn't create debt.</li>
-      <li>It never drops below 75% of your goal or goes over 10 hours, unless your goal is higher.</li>
+      <li><strong>Nap.</strong> Today's reduces what debt and effort add, never your goal.</li>
+      <li>It never drops below your goal or goes over 10 hours, unless your goal is higher.</li>
     </ol>
     <ul>
+      <li><strong>If you sleep less after a nap.</strong> A nap is sleep too: it tops up the night, by up to a quarter of your goal in the percentage, and reduces the debt.</li>
       <li><strong>Sleeping extra.</strong> Half of the extra time makes up for earlier short nights. It isn't saved for later.</li>
       <li><strong>Missing data.</strong> An unrecorded night neither adds nor subtracts. If two or more of the last seven are missing, the app says so. With no history, the suggestion is your goal.</li>
       <li><strong>Goal changes.</strong> Each night is compared with the goal you had at the time.</li>
       <li><strong>Unusual days.</strong> Sleep lost to illness or travel counts too: it's still lost sleep.</li>
     </ul>
     <h3>What comes from research and what's ours</h3>
-    <p>Studies show that sleep loss builds up and that one long night doesn't fully repair it. The weights, the half, the limits and the effort bonus are Helix rules.</p>
+    <p>Studies show that sleep loss builds up and that one long night doesn't fully repair it. When nights are cut short, performance depends mostly on the 24-hour total, naps included. Even so, in a diary study, people didn't sleep less on nights after a nap. The weights, the half, the limits, the effort bonus and how naps are discounted are Helix rules.</p>
     <h3>References</h3>
     <ul class="refs">
       <li>Banks et al., 2010. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2910531/">Recovery after several short nights</a>.</li>
       <li>Depner et al., 2019. <a href="https://pubmed.ncbi.nlm.nih.gov/30827911/">Weekend catch-up sleep</a>.</li>
+      <li>Mollicone et al., 2008. <a href="https://doi.org/10.1016/j.actaastro.2007.12.005">Splitting sleep between the night and a nap</a>.</li>
+      <li>Diary study of 654 college students, 2022. <a href="https://doi.org/10.1016/j.sleh.2022.05.002">Naps and that night's sleep</a>.</li>
     </ul>
 
     <h2 id="age">Estimated age <span class="version">E2_V1 · experimental</span></h2>
@@ -305,6 +312,7 @@
       <li><strong>Recovery, from A3_V2 to A4_V1.</strong> Sleep no longer adds, heart rate carries real weight, a very high HRV needs support and the reference stops at 60 days.</li>
       <li><strong>Load, from L1_V1 to L2_V1.</strong> Cycling and strength no longer erase steps taken at other times. Repeated workouts count once.</li>
       <li><strong>Sleep, from S1_V1 to S2_V1.</strong> Naps count once, sleeping extra repays part of the debt and changing your goal doesn't alter past nights.</li>
+      <li><strong>Sleep, from S2_V1 to S3_V1 (0.11.0).</strong> A nap no longer shortens the suggested night below your goal.</li>
       <li><strong>Estimated age, from E1_V1 to E2_V1.</strong> Whole years with a range, no extrapolating beyond the studies and no “pace of aging”.</li>
     </ul>
   </section>
